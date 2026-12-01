@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trợ lý viết comment Gradebook (HPL)</title>
+<title>TRỢ LÝ VIẾT COMMENTS HPL</title>
 <style>
 :root{
   --bg:#f4f6fb;--card:#fff;--ink:#1c2333;--muted:#667085;--line:#e3e8f0;
@@ -16,8 +16,13 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
 .app{display:flex;min-height:100vh}
 aside{width:260px;flex:none;background:var(--side);color:#cdd5ee;display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
-.brand{padding:4px 10px 16px;color:#fff;font-weight:700;font-size:17px;line-height:1.25}
+.brand{padding:4px 10px 16px;color:#fff;font-weight:700;font-size:15px;white-space:nowrap;line-height:1.25}
 .brand small{display:block;font-weight:500;font-size:12px;color:#8e9ac4;margin-top:3px}
+.brand small.by{font-size:10.5px;font-style:italic;font-weight:400}
+.card.compbar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:8px 12px;font-size:12px;white-space:nowrap}
+.compbar b{font-size:12px}.compbar .chip{font-size:10px;padding:2px 6px}.compbar .bd{font-size:11px}.compbar .bd{color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}.compbar button{margin-left:auto;padding:4px 10px;font-size:12px;flex:none}
+.guidehead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.guidehead h2{margin:0}.guidehead button{padding:4px 10px;font-size:12px}
+.guidehead .row{gap:6px}
 .sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7482b5;padding:14px 10px 6px}
 .nav{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:transparent;border:0;color:#cdd5ee;padding:10px;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;margin-bottom:2px}
 .nav:hover{background:rgba(255,255,255,.07)}
@@ -412,7 +417,7 @@ function renderSide(){
               [3,'Kết quả & xuất Excel','Xem, chỉnh sửa, tải về']];
   const done={1:hasData(),2:hasGen(),3:false};
   const nav=(n,t,sub,ico)=>`<button class="nav ${S.ui.step===n?'on':''} ${!ico&&done[n]&&S.ui.step!==n?'done':''}" data-act="go" data-n="${n}"><span class="n">${ico||(done[n]&&S.ui.step!==n?'✓':n)}</span><span>${t}<small>${sub}</small></span></button>`;
-  $('#side').innerHTML=`<div class="brand">Trợ lý viết comment<small>Gradebook · HPL</small></div>
+  $('#side').innerHTML=`<div class="brand">TRỢ LÝ VIẾT COMMENTS HPL<small class="by">Tạo bởi: Phạm Văn Hậu</small></div>
     <div class="sec">Thiết lập ban đầu</div>
     ${nav(4,'Xây khung comments','Level & nội dung comment','📚')}
     ${nav(5,'Quy tắc chọn level','Ngưỡng điểm theo level','⚙')}
@@ -453,10 +458,7 @@ function step1(){
     ${tot&&chk===tot?`<div class="alert ok">✓ Điểm trung bình tính lại khớp với sheet Comment của file (${chk}/${tot} học sinh).</div>`:''}
     ${dup?`<div class="alert bad">Có ${dup} Student ID bị trùng — hãy kiểm tra lại file.</div>`:''}
     ${zeros?`<div class="alert warn">${zeros} học sinh có điểm 0 ở ít nhất một bài. Nếu đó là vắng mặt, bật tùy chọn “Coi điểm 0 là chưa có điểm” ở mục Quy tắc chọn level.</div>`:''}
-    <div class="card"><h2>Thành phần điểm & ranh giới</h2>
-      <div class="row" style="gap:8px">${G.comps.map(c=>`<span class="chip gray">${esc(c.name)} · ${Math.round(c.w*100)}%</span>`).join('')}</div>
-      <p class="hint" style="margin-top:10px">Ranh giới điểm: ${G.bounds.map(b=>`${esc(b[1])} ≥ ${Math.round(b[0]*100)}%`).join(' · ')}</p>
-      <div class="row"><button class="redbtn" data-act="newfile">Chọn file khác</button></div></div>
+    <div class="card compbar"><b>Thành phần:</b>${G.comps.map(c=>`<span class="chip gray">${esc(c.name)} · ${Math.round(c.w*100)}%</span>`).join('')}<span class="bd"><b>Ranh giới:</b> ${G.bounds.map(b=>`${esc(b[1])}≥${Math.round(b[0]*100)}`).join(' · ')}%</span><button class="redbtn" data-act="newfile">Chọn file khác</button></div>
     <div class="card"><h2>Danh sách học sinh đã đọc</h2>
       <div class="row" style="margin-bottom:10px"><select id="clsf"><option value="">Tất cả lớp</option>${classes().map(c=>`<option ${S.ui.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select><span class="cnt">${list.length} học sinh</span></div>
       <div class="tablewrap"><table class="stut"><thead><tr><th>No</th><th>Student ID</th><th>Họ tên</th><th>Ngày sinh</th><th>Giới tính</th><th>Lớp</th><th>TB</th><th>Grade</th></tr></thead><tbody>
@@ -617,16 +619,12 @@ function step4(){
       <textarea class="lt" data-bind="lvtext" data-k="${k}" data-i="${i}">${esc(l.text)}</textarea>
       <span class="cnt" id="cnt-${k}-${i}">${wc(l.text)} words</span></td>`}).join('')}</tr>`);
   return `<h1>Xây khung comments</h1><p class="sub">Khung gồm ${n} level cho 3 mục comment. Hệ thống chọn level theo điểm rồi lấy nội dung từ khung này.</p>
-  <div class="card"><h2>Hướng dẫn xây khung</h2>
+  <div class="card"><div class="guidehead"><h2>Hướng dẫn xây khung</h2>
+      <div class="row"><button data-act="tpldown">⬇ Tải template mẫu (Excel)</button><button class="primary" data-act="tplup">⬆ Tải file Excel lên</button><input type="file" id="libfile" accept=".xlsx" hidden></div></div>
     <ol class="notes">
       <li><b>Cách 1:</b> Sử dụng <b>KHUNG MẪU</b> bên dưới HOẶC sửa trực tiếp theo ý tại bảng.</li>
       <li><b>Cách 2:</b> Tải file Excel về rồi sử dụng <b>AI</b> (ChatGPT, Gemini, ...) tạo ra comments phù hợp với mình, rồi đẩy file đó lên lại đây.</li>
     </ol>
-    <div class="row" style="margin-top:8px">
-      <button data-act="tpldown">⬇ Tải template mẫu (Excel)</button>
-      <button class="primary" data-act="tplup">⬆ Tải file Excel lên</button>
-      <input type="file" id="libfile" accept=".xlsx" hidden>
-    </div>
     <p class="cnt" style="margin:10px 0 0">Gợi ý cho AI: tham khảo <a href="#" data-act="promptopen" style="color:var(--brand);font-weight:600">prompt này ↗</a> <button class="sm ghost" data-act="prompturl" title="Gắn đường dẫn Google Docs">✎</button></p>
     <details id="pdet" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Xem nội dung prompt gợi ý</summary>
       <pre class="prompt" id="ptext">${esc(AI_PROMPT)}</pre>
