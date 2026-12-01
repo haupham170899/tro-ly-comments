@@ -81,6 +81,16 @@ td.cm.pride select{border-color:var(--c1);background:var(--c1s)}
 td.cm.attitude select{border-color:var(--c2);background:var(--c2s)}
 td.cm.perf select{border-color:var(--c3);background:var(--c3s)}
 td.cm textarea{font-size:13px;line-height:1.4;padding:5px 7px}
+.restab{table-layout:fixed;font-size:12px}
+.restab th{font-size:10.5px;white-space:normal;padding:6px 7px;line-height:1.25}
+.restab td{padding:6px 7px}
+.restab td.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.restab td.nm .cnt{font-size:10.5px}
+.restab td.cm{min-width:0;width:auto}
+.restab td.cm select{font-size:11.5px;padding:4px 6px}
+.restab td.cm textarea{font-size:11.5px;line-height:1.35;padding:4px 6px}
+.restab td.cm .why{font-size:10.5px}
+.restab .chip{font-size:10px;padding:1px 6px;white-space:normal}
 td.cm .why{font-size:11.5px;color:var(--muted);margin-top:2px}
 td.cm textarea.edited{border-color:#f1b24a;background:#fffbf1}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
@@ -521,21 +531,15 @@ function step3(){
       <button data-act="csv">Tải CSV</button>
       <span class="cnt">File xuất: ${esc(G.base)} - comments.xlsx</span>
     </div>
-    <div class="row" style="margin-bottom:10px">
-      <input id="q" placeholder="Tìm tên / ID…" value="${esc(S.ui.q)}" style="min-width:200px">
-      <select id="clsf"><option value="">Tất cả lớp</option>${cl.map(c=>`<option ${S.ui.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
-      <label><input type="checkbox" id="onlywarn" ${S.ui.onlyWarn?'checked':''}> Chỉ hiện học sinh có cảnh báo</label>
-      <span class="cnt">${list.length} học sinh</span>
-    </div>
-    <div class="tablewrap" style="max-height:72vh"><table>
+    <div class="tablewrap" style="max-height:78vh"><table class="restab"><colgroup><col style="width:195px"><col style="width:74px"><col><col><col></colgroup>
       <thead><tr><th>Học sinh</th><th>Điểm</th>${CATS.map(c=>`<th class="${c.key}">${esc(c.full)}</th>`).join('')}</tr></thead>
       <tbody>${list.map(s=>{const i=G.students.indexOf(s);return `<tr>
-        <td style="min-width:150px"><b>${esc(s.name)}</b><br><span class="cnt">${esc(s.cls)} · ${esc(s.id)}</span></td>
+        <td class="nm"><b>${esc(s.name)}</b><br><span class="cnt">${esc(s.cls)} · ${esc(s.id)}</span></td>
         <td class="nowrap">${s.res?.avg!=null?`<b>${pctS(s.res.avg)}</b> ${s.res.grade?`<span class="chip gray">${esc(s.res.grade)}</span>`:''}`:'–'}
           ${(s.res?.warn||[]).map(w=>`<br><span class="chip warn">${esc(w)}</span>`).join('')}</td>
         ${CATS.map(c=>{const m=s.cm?.[c.key];if(!m)return`<td class="cm"><span class="cnt">(chưa có điểm)</span></td>`;
           return `<td class="cm ${c.key}"><select data-bind="lv" data-i="${i}" data-k="${c.key}">${S.lib[c.key].map((l,li)=>`<option value="${l.id}" ${l.id===m.lv?'selected':''}>${esc(lvLabel(l,li))}</option>`).join('')}</select>
-          <textarea rows="7" data-bind="txt" data-i="${i}" data-k="${c.key}" class="${m.edited?'edited':''}">${esc(m.text)}</textarea>
+          <textarea rows="8" data-bind="txt" data-i="${i}" data-k="${c.key}" class="${m.edited?'edited':''}">${esc(m.text)}</textarea>
           <div class="why">${esc(m.why)}</div></td>`}).join('')}</tr>`}).join('')}
       </tbody></table></div>
   </div>`;
