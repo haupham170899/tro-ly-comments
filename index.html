@@ -18,6 +18,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",sys
 aside{width:260px;flex:none;background:var(--side);color:#cdd5ee;display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 .brand{padding:4px 10px 16px;color:#fff;font-weight:700;font-size:15px;white-space:nowrap;line-height:1.25}
 .brand small{display:block;font-weight:500;font-size:12px;color:#8e9ac4;margin-top:3px}
+.ms{position:relative}.msbtn{min-width:230px;max-width:420px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mspanel{position:absolute;top:calc(100% + 4px);left:0;z-index:20;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,30,60,.18);padding:6px;min-width:250px;max-height:300px;overflow:auto}
+.mspanel label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer}.mspanel label:hover{background:#f3f5fb}.mspanel .msall{border-bottom:1px solid var(--line);margin-bottom:4px;border-radius:6px 6px 0 0}
 .h1row{display:flex;align-items:center;justify-content:space-between;gap:12px}.h1row h1{margin:0 0 6px}.h1row button{padding:5px 12px;font-size:12.5px;flex:none}
 .brand small.by{font-size:10.5px;font-style:italic;font-weight:400}
 .card.compbar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:8px 12px;font-size:12px;white-space:nowrap}
@@ -432,6 +435,7 @@ function render(keep){
   $('#main').innerHTML=[null,step1,step2,step3,step4,step5][S.ui.step]();
   if(S.ui.step===1)bindDrop();
   if(S.ui.step===4)autoGrow();
+  if(S.ui.step===2&&G)syncScopeUI();
   if(!keep)window.scrollTo({top:0});
 }
 
@@ -501,8 +505,12 @@ function step2(){
       <div><b style="color:var(--c3)">Academic performance</b><br><span class="cnt">Chọn level trong cột Academic, theo điểm trung bình tổng hợp.</span></div>
     </div></div>
   <div class="card"><h2>Chạy</h2>
-    <div class="row" style="margin-bottom:12px"><label>Phạm vi:
-      <select id="scope"><option value="">Tất cả lớp (${G.students.length} HS)</option>${cl.map(c=>`<option value="${esc(c)}" ${S.ui.scope===c?'selected':''}>${esc(c)} (${G.students.filter(s=>s.cls===c).length} HS)</option>`).join('')}</select></label>
+    <div class="row" style="margin-bottom:12px"><span>Phạm vi:</span>
+      <div class="ms"><button type="button" class="msbtn" id="msbtn"></button>
+        <div class="mspanel" id="mspanel" hidden>
+          <label class="msall"><input type="checkbox" id="msall"> <b>Chọn tất cả</b> (${G.students.length} HS)</label>
+          ${cl.map(c=>`<label><input type="checkbox" class="mscls" value="${esc(c)}"> ${esc(c)} <span class="cnt">(${G.students.filter(s=>s.cls===c).length} HS)</span></label>`).join('')}
+        </div></div>
       <button class="primary big" id="runbtn" data-act="run">${done?'Tạo lại comment':'Bắt đầu tạo comment'}</button></div>
     <div class="row" id="prog" style="display:none"><div class="bar"><i id="pbar" style="width:0"></i></div><b id="ptxt"></b></div>
     ${done?`<div class="alert ok" style="margin-top:12px">✓ Đã tạo comment cho ${G.students.filter(s=>s.cm).length}/${G.students.length} học sinh. ${G.students.filter(s=>s.res?.warn.length).length} học sinh có cảnh báo cần xem lại.</div>
@@ -511,12 +519,22 @@ function step2(){
   </div>`;
 }
 function gate(){return `<h1>Chưa có dữ liệu</h1><div class="card"><div class="empty-state">Hãy tải file Gradebook ở Bước 1 trước.<br><br><button class="primary" data-act="go" data-n="1">Đến Bước 1</button></div></div>`}
+function scopeSel(){const all=classes();if(!S.ui.scopeSel)S.ui.scopeSel=all.slice();S.ui.scopeSel=S.ui.scopeSel.filter(c=>all.includes(c));return S.ui.scopeSel}
+function syncScopeUI(){
+  const sel=scopeSel(),all=classes(),btn=$('#msbtn');if(!btn)return;
+  const n=G.students.filter(s=>sel.includes(s.cls)).length;
+  btn.textContent=(sel.length===all.length?'Tất cả lớp':sel.length?sel.join(', '):'Chưa chọn lớp')+` (${n} HS) ▾`;
+  document.querySelectorAll('.mscls').forEach(c=>c.checked=sel.includes(c.value));
+  $('#msall').checked=sel.length===all.length;$('#msall').indeterminate=sel.length>0&&sel.length<all.length;
+  const rb=$('#runbtn');if(rb)rb.disabled=!sel.length;
+}
 async function runGen(){
-  const scope=$('#scope').value;S.ui.scope=scope;
-  const edited=G.students.some(s=>s.cm&&Object.values(s.cm).some(x=>x.edited)&&(!scope||s.cls===scope));
+  const sel=scopeSel();if(!sel.length){toast('Hãy chọn ít nhất một lớp');return}
+  const inScope=s=>sel.includes(s.cls);
+  const edited=G.students.some(s=>s.cm&&Object.values(s.cm).some(x=>x.edited)&&inScope(s));
   if(edited&&!confirm('Một số comment đã được bạn chỉnh tay và sẽ bị ghi đè. Tiếp tục?'))return;
   prepareColumns();
-  const list=G.students.filter(s=>!scope||s.cls===scope);
+  const list=G.students.filter(inScope);
   $('#prog').style.display='flex';$('#runbtn').disabled=true;
   for(let i=0;i<list.length;i++){
     applyResult(list[i],analyse(list[i]));
@@ -693,6 +711,16 @@ document.addEventListener('change',e=>{
   else if(t.id==='libfile'){const f=t.files[0];t.value='';if(f)importFrame(f)}
   else if(t.id==='clsf'){S.ui.cls=t.value;render(true)}
   else if(t.id==='onlywarn'){S.ui.onlyWarn=t.checked;render(true)}
+});
+document.addEventListener('click',e=>{
+  const pn=$('#mspanel');if(!pn)return;
+  if(e.target.closest('#msbtn')){pn.hidden=!pn.hidden;return}
+  if(!e.target.closest('#mspanel'))pn.hidden=true;
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='msall'){S.ui.scopeSel=t.checked?classes().slice():[];syncScopeUI()}
+  else if(t.classList&&t.classList.contains('mscls')){S.ui.scopeSel=[...document.querySelectorAll('.mscls')].filter(c=>c.checked).map(c=>c.value);syncScopeUI()}
 });
 loadPrefs();render();
 </script>
