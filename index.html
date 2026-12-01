@@ -12,10 +12,11 @@
   --side:#1b2340;--r:12px;
 }
 *{box-sizing:border-box}
+html{zoom:.9}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
-.app{display:flex;min-height:100vh}
-aside{width:260px;flex:none;background:var(--side);color:#cdd5ee;display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.app{display:flex;min-height:var(--vh,100vh)}
+aside{width:260px;flex:none;background:var(--side);color:#cdd5ee;display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:var(--vh,100vh);overflow:auto}
 .brand{padding:4px 10px 16px;color:#fff;font-weight:700;font-size:15px;white-space:nowrap;line-height:1.25}
 .brand small{display:block;font-weight:500;font-size:12px;color:#8e9ac4;margin-top:3px}
 .ms{position:relative}.msbtn{min-width:230px;max-width:420px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -67,7 +68,7 @@ textarea{width:100%;resize:vertical}
 .kpi{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fbfcff}
 .kpi b{display:block;font-size:24px;line-height:1.2}
 .kpi span{color:var(--muted);font-size:12.5px}
-.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:64vh}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:calc(var(--vh,100vh)*.64)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
 th{background:#f8f9fc;position:sticky;top:0;z-index:2;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);white-space:nowrap}
@@ -139,7 +140,7 @@ td.cm textarea.edited{border-color:#f1b24a;background:#fffbf1}
 .libt .lt:focus{outline:0;background:#fafbff}
 .libt .cnt{font-size:11px}
 .libt-wrap{overflow:auto}
-main.fixed{height:100vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:14px}
+main.fixed{height:var(--vh,100vh);display:flex;flex-direction:column;overflow:hidden;padding-bottom:14px}
 main.fixed .fx{flex:none}main.fixed .sub{margin-bottom:10px}main.fixed h1{margin-bottom:6px}
 main.fixed .card.fx{margin-bottom:10px;padding:12px 16px}
 main.fixed .card.tcard{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0;padding:12px}
@@ -169,7 +170,8 @@ pre.prompt{white-space:pre-wrap;background:#f7f9ff;border:1px solid var(--line);
 </div>
 <div class="toast" id="toast"></div>
 
-<script>/*!
+<script>
+(function(){const f=()=>document.documentElement.style.setProperty('--vh',(innerHeight/.9)+'px');f();addEventListener('resize',f)})();/*!
 
 JSZip v3.10.1 - A JavaScript class for generating and reading zip files
 <http://stuartk.com/jszip>
