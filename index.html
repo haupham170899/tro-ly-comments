@@ -651,7 +651,8 @@ async function importFrame(file){
     const zip=await JSZip.loadAsync(await file.arrayBuffer());
     const meta=await readSheetsMeta(zip),first=Object.values(meta)[0];
     const sh=readCells(await zip.file(first).async('string'),await readSST(zip));
-    const heads=['A','B','C','D','E','F','G'].filter(c=>sh.get(c,1)!=null).length;
+    let dr=1;for(let r=1;r<=sh.maxRow;r++){if(Number.isFinite(parseFloat(sh.get('A',r)))){dr=r;break}}
+    const heads=['A','B','C','D','E','F','G'].filter(c=>sh.get(c,dr)!=null&&String(sh.get(c,dr)).trim()!=='').length;
     let map;  // [name,text] cho từng mục
     if(heads>=7)map=[['B','C'],['D','E'],['F','G']];
     else if(heads>=4)map=[[null,'B'],[null,'C'],[null,'D']];
