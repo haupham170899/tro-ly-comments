@@ -21,6 +21,7 @@ aside{width:260px;flex:none;background:var(--side);color:#cdd5ee;display:flex;fl
 .ms{position:relative}.msbtn{min-width:230px;max-width:420px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mspanel{position:absolute;top:calc(100% + 4px);left:0;z-index:20;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,30,60,.18);padding:6px;min-width:250px;max-height:300px;overflow:auto}
 .mspanel label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer}.mspanel label:hover{background:#f3f5fb}.mspanel .msall{border-bottom:1px solid var(--line);margin-bottom:4px;border-radius:6px 6px 0 0}
+.listhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}.listhead h2{margin:0}.okchip{background:#dff3e8;color:#14703f;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}.listhead button{margin-left:auto;padding:6px 14px;font-size:13px}
 .h1row{display:flex;align-items:center;justify-content:space-between;gap:12px}.h1row h1{margin:0 0 6px}.h1row button{padding:5px 12px;font-size:12.5px;flex:none}
 .brand small.by{font-size:10.5px;font-style:italic;font-weight:400}
 .card.compbar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:8px 12px;font-size:12px;white-space:nowrap}
@@ -467,15 +468,14 @@ function step1(){
     ${tot&&chk===tot?`<div class="alert ok">✓ Điểm trung bình tính lại khớp với sheet Comment của file (${chk}/${tot} học sinh).</div>`:''}
     ${dup?`<div class="alert bad">Có ${dup} Student ID bị trùng — hãy kiểm tra lại file.</div>`:''}
     <div class="card compbar"><b>Thành phần:</b>${G.comps.map(c=>`<span class="chip gray">${esc(c.name)} · ${Math.round(c.w*100)}%</span>`).join('')}<span class="bd"><b>Ranh giới:</b> ${G.bounds.map(b=>`${esc(b[1])}≥${Math.round(b[0]*100)}`).join(' · ')}%</span></div>
-    <div class="card"><h2>Danh sách học sinh đã đọc</h2>
+    <div class="card"><div class="listhead"><h2>Danh sách học sinh đã đọc</h2><span class="okchip">✓ Đã tải Gradebook lên hệ thống</span><button class="primary" data-act="go" data-n="2">Tiếp tục: Tạo Comments →</button></div>
       <div class="row" style="margin-bottom:10px"><select id="clsf"><option value="">Tất cả lớp</option>${classes().map(c=>`<option ${S.ui.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select><span class="cnt">${list.length} học sinh</span></div>
       <div class="tablewrap"><table class="stut"><thead><tr><th>No</th><th>Student ID</th><th>Họ tên</th><th>Ngày sinh</th><th>Giới tính</th><th>Lớp</th><th>TB</th><th>Grade</th></tr></thead><tbody>
       ${list.map(s=>{const c=calcs[G.students.indexOf(s)];return `<tr><td>${esc(s.no)}</td><td>${esc(s.id)}</td><td><b>${esc(s.name)}</b></td><td class="nowrap">${esc(s.dob)}</td><td>${esc(s.gender)}</td><td>${esc(s.cls)}</td>
         <td>${pctS(c.avg)}</td><td>${c.grade?`<span class="chip gray">${esc(c.grade)}</span>`:''}</td></tr>`}).join('')}
       </tbody></table></div>
 
-    </div>
-    <div class="row"><button class="primary big" data-act="go" data-n="2">Tiếp tục: Tạo comment →</button></div>`;
+    </div>`;
   }
   return `<div class="h1row"><h1>Bước 1 · Tải lên Gradebook</h1>${G?'<button class="redbtn" data-act="newfile">Chọn file khác</button>':''}</div><p class="sub">Hệ thống đọc danh sách học sinh và điểm số từ sheet <b>Grade</b>, thành phần & trọng số từ sheet <b>Comment</b>.</p><div id="err"></div>${body}`;
 }
