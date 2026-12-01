@@ -31,6 +31,7 @@ aside{width:260px;flex:none;background:var(--side);color:#cdd5ee;display:flex;fl
 main{flex:1;min-width:0;padding:24px 28px 60px;max-width:1500px}
 h1{font-size:22px;margin:0 0 2px}
 .sub{color:var(--muted);margin:0 0 18px}
+.sublist{padding-left:22px}.sublist li{margin:3px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:18px}
 .card h2{margin:0 0 4px;font-size:16px}
 .hint{color:var(--muted);font-size:13px;margin:0 0 12px}
@@ -513,7 +514,7 @@ function step3(){
   if(!G)return gate();
   if(!hasGen())return `<h1>Chưa có comment</h1><div class="card"><div class="empty-state">Hãy chạy Bước 2 để tạo comment.<br><br><button class="primary" data-act="go" data-n="2">Đến Bước 2</button></div></div>`;
   const list=filtered(),cl=classes();
-  return `<h1>Bước 3 · Kết quả & xuất Excel</h1><p class="sub">Xem comment hệ thống đã viết. Bạn có thể đổi level hoặc sửa trực tiếp nội dung (ô vàng = đã chỉnh tay). Khi xong, xuất ra file Excel — giữ nguyên Gradebook, chỉ điền sheet <b>Comment</b> (cột R, S, T).</p>
+  return `<h1>Bước 3 · Kết quả & xuất Excel</h1><ul class="sub sublist"><li>Xem comment hệ thống đã viết.</li><li>Bạn có thể đổi level <b>HOẶC</b> sửa trực tiếp nội dung (ô vàng = đã chỉnh tay).</li><li>Khi xong, xuất ra file Excel - giữ nguyên Gradebook, chỉ điền thêm sheet <b>Comment</b> (cột R, S, T).</li></ul>
   <div class="card">
     <div class="row" style="margin-bottom:12px">
       <button class="primary big" data-act="xlsx">⬇ Xuất Excel (Gradebook + sheet Comment)</button>
