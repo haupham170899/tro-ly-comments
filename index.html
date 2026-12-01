@@ -23,12 +23,13 @@ aside{width:260px;flex:none;background:var(--side);color:#cdd5ee;display:flex;fl
 .mspanel label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer}.mspanel label:hover{background:#f3f5fb}.mspanel .msall{border-bottom:1px solid var(--line);margin-bottom:4px;border-radius:6px 6px 0 0}
 .listhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}.listhead h2{margin:0}.okchip{background:#dff3e8;color:#14703f;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}.listhead button{margin-left:auto;padding:6px 14px;font-size:13px}
 .h1row{display:flex;align-items:center;justify-content:space-between;gap:12px}.h1row h1{margin:0 0 6px}.h1row button{padding:5px 12px;font-size:12.5px;flex:none}
-.brand small.by{font-size:9.5px;font-style:italic;font-weight:400;margin-top:1px;white-space:normal}.brand small.by:first-of-type{margin-top:4px}
+.brand small.by{font-size:10px;line-height:1.7;font-style:italic;font-weight:400;margin-top:0;white-space:normal}.brand small.by:first-of-type{margin-top:6px}
 .card.compbar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:8px 12px;font-size:12px;white-space:nowrap}
 .compbar b{font-size:12px}.compbar .chip{font-size:10px;padding:2px 6px}.compbar .bd{font-size:11px}.compbar .bd{color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}.compbar button{margin-left:auto;padding:4px 10px;font-size:12px;flex:none}
 .guidehead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.guidehead h2{margin:0}.guidehead button{padding:4px 10px;font-size:12px}
 .guidehead .row{gap:6px}
-.sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7482b5;padding:14px 10px 6px}
+.sec{font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#e3e9ff;padding:16px 10px 8px}
+.credit{font-size:11px;font-style:italic;color:#8e9ac4;padding:10px 10px 4px;border-top:1px solid rgba(255,255,255,.1)}
 .nav{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:transparent;border:0;color:#cdd5ee;padding:10px;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;margin-bottom:2px}
 .nav:hover{background:rgba(255,255,255,.07)}
 .nav.on{background:rgba(255,255,255,.14);color:#fff}
@@ -37,7 +38,7 @@ aside{width:260px;flex:none;background:var(--side);color:#cdd5ee;display:flex;fl
 .nav.done .n{background:var(--ok);color:#fff}
 .nav small{display:block;font-weight:500;font-size:12px;color:#8e9ac4}
 .grow{flex:1}
-.fileinfo{font-size:12px;color:#8e9ac4;padding:10px;border-top:1px solid rgba(255,255,255,.1);word-break:break-all}
+.fileinfo{font-size:12px;color:#8e9ac4;padding:10px;border-top:1px solid rgba(255,255,255,.1);word-break:break-all}.fileinfo+.credit{border-top:0;padding-top:0}
 main{flex:1;min-width:0;padding:24px 28px 60px;max-width:1500px}
 h1{font-size:22px;margin:0 0 2px}
 .sub{color:var(--muted);margin:0 0 18px}
@@ -435,14 +436,15 @@ function renderSide(){
               [3,'Kết quả & xuất Excel','Xem, chỉnh sửa, tải về']];
   const done={1:hasData(),2:hasGen(),3:false};
   const nav=(n,t,sub,ico)=>`<button class="nav ${S.ui.step===n?'on':''} ${!ico&&done[n]&&S.ui.step!==n?'done':''}" data-act="go" data-n="${n}"><span class="n">${ico||(done[n]&&S.ui.step!==n?'✓':n)}</span><span>${t}<small>${sub}</small></span></button>`;
-  $('#side').innerHTML=`<div class="brand">TRỢ LÝ VIẾT COMMENTS<small class="by">Hỗ trợ Thầy/Cô thuận tiện khi làm Gradebook</small><small class="by">Theo định hướng ngôn ngữ HPL</small><small class="by">Tạo bởi: Phạm Văn Hậu (Biology)</small></div>
+  $('#side').innerHTML=`<div class="brand">TRỢ LÝ VIẾT COMMENTS<small class="by">Hỗ trợ Thầy/Cô thuận tiện khi làm Gradebook</small><small class="by">Theo định hướng ngôn ngữ HPL</small></div>
     <div class="sec">Thiết lập ban đầu</div>
     ${nav(4,'Xây khung comments','Level & nội dung comment','📚')}
     ${nav(5,'Quy tắc chọn level','Ngưỡng điểm theo level','⚙')}
-    <div class="sec">Quy trình</div>
+    <div class="sec">Quy trình thực hiện</div>
     ${flow.map(i=>nav(...i)).join('')}
     <div class="grow"></div>
-    ${G?`<div class="fileinfo">📄 ${esc(G.fileName)}</div>`:''}`;
+    ${G?`<div class="fileinfo">📄 ${esc(G.fileName)}</div>`:''}
+    <div class="credit">Tạo bởi: Phạm Văn Hậu (Biology)</div>`;
 }
 function render(keep){
   renderSide();
