@@ -592,23 +592,52 @@ function step3(){
 }
 
 /* ----- Xây khung comments (bảng 4 cột) ----- */
-const AI_PROMPT=`Bạn là chuyên gia giáo dục. Hãy giúp tôi xây khung comments học bạ theo mô hình High-Performance Learning (HPL) cho:
-- Môn học: [TÊN MÔN]  - Khối lớp: [KHỐI]  - Học kỳ: [HỌC KỲ]
+const AI_PROMPT=`# VAI TRÒ
+Bạn là chuyên gia giáo dục am hiểu mô hình High Performance Learning (HPL), từng viết nhận xét học bạ (report comments) cho học sinh THCS và THPT. Nhiệm vụ: giúp tôi xây dựng KHUNG COMMENTS HPL gồm 15 level để dùng trong webapp "Trợ lý viết comments HPL".
 
-Khung gồm 15 level (Level 1 = mới bắt đầu, cần hỗ trợ nhiều nhất → Level 15 = thành thạo, xuất sắc nhất) cho 3 mục:
-1. Strength / something to be proud of: điểm mạnh về tư duy, kỹ năng học tập của học sinh.
-2. Attitude to learning: thái độ học tập, cách tự điều chỉnh, sự chủ động và kiên trì.
-3. Academic performance: kết quả học tập, điều cần cải thiện và cách cải thiện.
+# TÀI LIỆU THAM KHẢO HPL
+Thư mục Google Drive: https://drive.google.com/drive/folders/1brL7EeLIUbu9pA71vj2_rupt861k5YBw?usp=sharing
+- 1 | ACPs Progression Chart (PDF) - các đặc điểm tư duy nâng cao theo từng mức tiến bộ: https://drive.google.com/file/d/1QnvL8t86X-NSEzDUu2lCX8ESpzIsp8tZ/view
+- 2 | VAA progression A3 (PDF) - Values, Attitudes, Attributes theo từng mức tiến bộ: https://drive.google.com/file/d/1nCOoqECChDl9XMdIPYj5rULgeBFoHVQU/view
+- 3 | HPL General Comments by Subcategory (Word) - comment mẫu chung theo từng nhóm: https://drive.google.com/file/d/1KVAim9RaUb5Vyjkhtlq007-fWBwwIC5V/view
+- 4 | Tabby_FT2_HPL_comments_VAAs_ACPs (Excel) - ví dụ khung comment HPL hoàn chỉnh: https://drive.google.com/file/d/1Pag2wJnLl7Cc_0KcYBx1gTXx7dkkawsX/view
+Nếu bạn không mở được đường dẫn, hãy nhắc tôi tải 4 file này từ thư mục rồi đính kèm vào cuộc trò chuyện. Đọc kỹ cả 4 file trước khi viết, dùng ngôn ngữ và tinh thần HPL trong đó (ACPs, VAAs, growth mindset).
 
-Yêu cầu:
-- Viết bằng tiếng Anh, xưng "you", giọng tích cực, khích lệ (growth mindset).
-- Mỗi comment 40–55 từ, gồm ghi nhận → điều cần phát triển → cách thực hiện.
-- Chỉ nói chung về bộ môn; không nêu tên bài kiểm tra, tên chương hay tên học sinh.
-- Mức độ tăng dần rõ ràng từ Level 1 đến Level 15; mỗi level có một tên ngắn tiếng Anh (2–5 từ).
+# BƯỚC 1 - HỎI TÔI TRƯỚC KHI VIẾT
+Hãy hỏi tôi các thông tin sau (hỏi một lần, ngắn gọn), rồi CHỜ tôi trả lời mới viết:
+1. Môn học (ví dụ: Toán, Khoa học, Tiếng Anh...).
+2. Cấp học và khối lớp (ví dụ: THCS, lớp 9; hoặc THPT, lớp 11).
+3. Giọng văn mong muốn (ví dụ: ấm áp - khích lệ; hoặc trang trọng - chuyên nghiệp).
+4. Điều đặc thù của môn/lớp mà tôi muốn nhấn mạnh (ví dụ: thực hành, làm việc nhóm, giải quyết vấn đề). Có thể bỏ trống.
 
-Định dạng đầu ra: một bảng 7 cột, ngăn cách bằng Tab (để dán thẳng vào Excel), gồm dòng tiêu đề và 15 dòng:
+# BƯỚC 2 - XÂY DỰNG KHUNG 15 LEVEL
+Khung gồm 15 level cho 3 mục comment:
+1. Strength / something to be proud of: điểm mạnh về tư duy, kỹ năng và phẩm chất học tập (dựa chủ yếu vào ACPs).
+2. Attitude to Learning - Area for improvement (attitude) and how to improve: thái độ, sự chủ động, kiên trì, tự điều chỉnh; nêu điều cần cải thiện và cách cải thiện (dựa chủ yếu vào VAAs).
+3. Academic Performance - Area for improvement (subject) and how to improve: kết quả học tập, điều cần cải thiện về môn học và cách cải thiện.
+
+Thang level (trong mỗi mục, nội dung phải tăng dần rõ rệt, không lặp ý giữa hai level liền kề):
+- Level 1-5: mới bắt đầu và đang phát triển, cần nhiều hỗ trợ. Nhấn mạnh bước nhỏ đầu tiên, sự cố gắng, cách cải thiện cụ thể.
+- Level 6-10: phát triển vững, đạt yêu cầu và tiến bộ. Nhấn mạnh tính độc lập, sự ổn định, bước tiếp theo để vươn lên.
+- Level 11-15: giỏi đến xuất sắc. Nhấn mạnh tư duy bậc cao, sáng tạo, dẫn dắt người khác, thử thách mở rộng.
+
+# QUY TẮC VIẾT
+- Viết bằng TIẾNG ANH, xưng "you", nói trực tiếp với học sinh.
+- Mỗi comment 30-50 từ, 2-4 câu, cấu trúc: ghi nhận điểm tích cực, điều cần phát triển, cách thực hiện cụ thể.
+- Giọng tích cực, tôn trọng, theo growth mindset. Ở level thấp: vẫn khích lệ, không chê bai, không dùng từ như "poor", "lazy", "weak".
+- Phù hợp với môn học, cấp học và giọng văn tôi đã chọn, nhưng KHÔNG nêu tên bài kiểm tra, tên chương, tên học sinh hay điểm số cụ thể (vì cùng một comment sẽ dùng cho nhiều học sinh).
+- Mỗi level có một tên ngắn tiếng Anh (2-5 từ) trong cột Level name; tên level không lặp lại giữa các level trong cùng một mục.
+- Chỉ dùng dấu gạch ngang ngắn "-", TUYỆT ĐỐI không dùng dấu gạch ngang dài (em dash). Không dùng emoji, không dùng gạch đầu dòng trong ô comment.
+- Mỗi ô là văn bản liền mạch, không xuống dòng, không dấu ngoặc kép bao quanh.
+
+# ĐỊNH DẠNG ĐẦU RA
+Trả về MỘT bảng 7 cột, đúng thứ tự, 1 dòng tiêu đề + 15 dòng (Level 1 đến 15):
 Level | Strength - Level name | Strength - Comment | Attitude - Level name | Attitude - Comment | Academic - Level name | Academic - Comment
-Chỉ trả về bảng, không giải thích thêm.`;
+- Nếu bạn tạo được file Excel (.xlsx) để tôi tải về: tạo đúng 7 cột này, sheet đầu tiên, tiêu đề ở hàng 2 và dữ liệu từ hàng 3 (hàng 1 để ghi chú), cột A là số level.
+- Nếu không tạo được file: xuất bảng dạng văn bản ngăn cách bằng ký tự Tab (để dán thẳng vào Excel) trong một khối mã (code block).
+
+# KIỂM TRA TRƯỚC KHI GỬI
+Tự rà soát: đủ 15 dòng, đủ 7 cột; mỗi comment 30-50 từ; mức độ tăng dần; không có dấu gạch ngang dài; không nhắc tên bài kiểm tra hay điểm số. Sau bảng chỉ viết đúng một câu: "Thầy/Cô tải file này lên webapp ở mục Xây khung comments (nút Tải file Excel lên)." Không giải thích thêm.`;
 const TPL_HEAD=['Level','Strength - Level name','Strength - Comment','Attitude - Level name','Attitude - Comment','Academic - Level name','Academic - Comment'];
 const xe=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 async function buildTemplateXlsx(){
