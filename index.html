@@ -161,6 +161,7 @@ pre.prompt{white-space:pre-wrap;background:#f7f9ff;border:1px solid var(--line);
 .stut td b{font-weight:600}
 .stut .chip{padding:1px 8px;font-size:11px}
 @media(max-width:900px){.app{flex-direction:column}aside{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap}.fileinfo,.grow,.sec{display:none}main{padding:16px}}
+.tname{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:13px}.tname label{font-weight:700}.tname input{flex:0 0 280px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}.tname small{flex:1 0 100%;color:var(--mut,#6b7280);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -204,6 +205,19 @@ function defaultCfg(){return{
     }}
 
 let S={lib:defaultLib(),cfg:defaultCfg(),ui:{step:1,libTab:'pride',cls:'',q:'',onlyWarn:false}};
+
+/* ----- Thống kê sử dụng (chỉ ghi: tên GV, lớp, số HS, tên file; không ghi tên/điểm học sinh) ----- */
+const LOG_URL='https://script.google.com/macros/s/AKfycbykVgamOmIydCjulUGDJwEnG0uiDhtzqfwYUsLmyj_5oRDwYRRk-MAqKEsAyl1kr0MB/exec';
+const getTeacher=()=>{const el=document.getElementById('tname');if(el&&el.value.trim())setTeacher(el.value);try{return localStorage.getItem('hpl-teacher')||''}catch(e){return ''}};
+function setTeacher(v){try{localStorage.setItem('hpl-teacher',String(v||'').trim().slice(0,80))}catch(e){}}
+function track(event,students,file){
+  try{
+    if(!LOG_URL||!students||!students.length)return;
+    const m={};students.forEach(x=>{m[x.cls||'?']=(m[x.cls||'?']||0)+1});
+    const items=Object.keys(m).map(k=>({cls:k,students:m[k]}));
+    fetch(LOG_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,body:JSON.stringify({event,teacher:getTeacher(),file:file||'',items})}).catch(()=>{});
+  }catch(e){}
+}
 let G=null;   // gradebook đang mở (không lưu vào localStorage)
 
 function loadPrefs(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){if(d.lib)S.lib=d.lib;if(d.cfg)S.cfg=Object.assign(defaultCfg(),d.cfg)}
@@ -420,6 +434,7 @@ async function exportXlsx(){
   const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   download(blob,G.base+' - comments.xlsx');
   toast(`Đã xuất Excel (${n} học sinh)`);
+   track('Xuất Excel',G.students.filter(x=>x.cm),G.base);
 }
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){const a=document.createElement('textarea');a.value=s;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();return ok}}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -463,7 +478,8 @@ function classes(){return G?[...new Set(G.students.map(s=>s.cls).filter(Boolean)
 function step1(){
   let body='';
   if(!G){
-    body=`<div class="card"><div class="drop" id="drop"><b>Kéo thả file Gradebook (.xlsx) vào đây</b><span>hoặc bấm để chọn file · dữ liệu được xử lý ngay trên máy bạn, không tải lên đâu cả</span></div>
+    body=`<div class="card"><div class="drop" id="drop"><b>Kéo thả file Gradebook (.xlsx) vào đây</b><span>hoặc bấm để chọn file · nội dung file được xử lý ngay trên máy bạn, không tải lên máy chủ</span></div>
+    <div class="tname"><label for="tname">Họ tên Thầy/Cô</label><input id="tname" type="text" maxlength="80" placeholder="Ví dụ: Nguyễn Văn A (Biology)" value="${esc(getTeacher())}"><small>Hệ thống chỉ ghi thống kê sử dụng (tên GV, lớp, số học sinh, tên file), không lưu tên hay điểm của học sinh.</small></div>
     <input type="file" id="file" accept=".xlsx" hidden></div>`;
   }else{
     const calcs=G.students.map(s=>calc(s,false));
@@ -504,6 +520,7 @@ async function loadFile(file){
   try{
     G=await parseGradebook(file);
     S.ui.cls='';render();toast(`Đã đọc ${G.students.length} học sinh`);
+    track('Tải Gradebook',G.students,file.name);
   }catch(e){G=null;render();$('#err').innerHTML=`<div class="alert bad">${esc(e.message||e)}</div>`;console.error(e)}
 }
 
@@ -563,6 +580,7 @@ async function runGen(){
     if(i%8===0||i===list.length-1){$('#pbar').style.width=Math.round((i+1)/list.length*100)+'%';$('#ptxt').textContent=`Đang phân tích ${i+1}/${list.length} · ${list[i].name}`;await new Promise(r=>setTimeout(r,18))}
   }
   G.generated=true;render();toast('Đã tạo xong comment');
+  track('Tạo comments',list,G.base);
 }
 
 /* ----- Bước 3 ----- */
@@ -761,6 +779,7 @@ document.addEventListener('change',e=>{
   else if(b==='lv'){const s=G.students[+t.dataset.i],k=t.dataset.k,m=s.cm[k];
     m.lv=t.value;m.text=levelText(k,t.value)+m.extra;m.edited=false;
     const ta=t.parentElement.querySelector('textarea');ta.value=m.text;ta.classList.remove('edited')}
+  else if(t.id==='tname'){setTeacher(t.value)}
   else if(t.id==='libfile'){const f=t.files[0];t.value='';if(f)importFrame(f)}
   else if(t.id==='clsf'){S.ui.cls=t.value;render(true)}
   else if(t.id==='onlywarn'){S.ui.onlyWarn=t.checked;render(true)}
